@@ -16,9 +16,10 @@ command -v python3 >/dev/null || { echo "python3 is required"; exit 1; }
 command -v firefox >/dev/null || echo "WARNING: firefox not found in PATH (set firefox_cmd in $CONF/config.json)"
 
 # qrencode: QR code for the phone. wmctrl: helps move Firefox to the TV screen.
-if ! command -v qrencode >/dev/null || ! command -v wmctrl >/dev/null; then
-  echo "Installing qrencode and wmctrl..."
-  sudo apt-get install -y qrencode wmctrl >/dev/null || echo "Could not install qrencode/wmctrl - continuing without them."
+# xdotool: types YouTube's "f" (full screen) key for shared YouTube videos.
+if ! command -v qrencode >/dev/null || ! command -v wmctrl >/dev/null || ! command -v xdotool >/dev/null; then
+  echo "Installing qrencode, wmctrl and xdotool..."
+  sudo apt-get install -y qrencode wmctrl xdotool >/dev/null || echo "Could not install qrencode/wmctrl/xdotool - continuing without them."
 fi
 
 mkdir -p "$CONF" "$(dirname "$AUTOSTART")"

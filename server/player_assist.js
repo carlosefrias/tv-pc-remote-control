@@ -155,8 +155,11 @@ if (!adPlaying && res.muted) {
   res.action = (res.action ? res.action + '+' : '') + 'unmute';
 }
 
-// 3) Start playback if the player is waiting for a click.
-if (!adPlaying && !res.playing && opts.elapsed > 4) {
+// 3) Start playback if the player is waiting for a click. Not once the video
+//    has ended: play() would start it again from the beginning, forever (the
+//    site decides what comes next, e.g. YouTube's autoplay).
+res.ended = main.ended;
+if (!adPlaying && !res.playing && !main.ended && opts.elapsed > 4) {
   if (main.currentSrc || main.src) {
     var pp = main.play();
     if (pp && pp.catch) pp.catch(function () {});

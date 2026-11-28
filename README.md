@@ -18,7 +18,7 @@ cd ~/tv-pc-home-remote
 ```
 
 Run it as your normal user, not with `sudo`. It asks for your password once. The installer:
-- installs `qrencode`, which draws the QR code for the phone, and `wmctrl`, which helps move Firefox to the TV screen
+- installs `qrencode`, which draws the QR code for the phone, `wmctrl`, which helps move Firefox to the TV screen, and `xdotool`, which puts shared YouTube videos in full screen
 - adds an autostart entry, so the server starts every time you log in to the desktop
 - creates `~/.config/tv-remote/` (`config.json` holds the token and settings, `channels.txt` holds the channels)
 - opens the server port in the firewall, if the firewall (`ufw`) is on
@@ -57,11 +57,13 @@ From now on, just tap the **TV** icon on the phone's home screen. To add another
   <img src="docs/share-youtube.gif" alt="Sending a YouTube video to the TV: in the YouTube app tap Partilhar, choose TV in the share menu, the TV app shows 'A enviar para a TV…', and the video plays full screen on the TV" width="640">
 </p>
 
-In the YouTube app (or YouTube in the browser), tap **Partilhar** (Share) under the video and choose **TV**. The TV app opens, shows "A enviar para a TV…", and the laptop plays the video full screen on the TV. Cookie notices are refused, and YouTube's "Skip ad" button is clicked when it shows. Ads that can't be skipped play as usual. Use the app's ⏹ button, or pick a channel, to stop.
+In the YouTube app (or YouTube in the browser), tap **Partilhar** (Share) under the video and choose **TV**. The TV app opens, shows "A enviar para a TV…", and the laptop plays the video full screen on the TV. When the video ends, YouTube's autoplay goes on to the next one, as on a computer. Use the app's ⏹ button, or pick a channel, to stop.
+
+YouTube videos open in a **normal Firefox, without remote control**, unlike the channels. In a remote-controlled Firefox, YouTube stops the video after about a minute with "Algo correu mal. Atualize o ecrã ou tente mais tarde". So the server opens the video in kiosk mode on the TV and, about 10 s later, types YouTube's own **f** key (full screen) with `xdotool`, logged as `YouTube: pressed 'f' (full screen)`. Ads play as on a computer: they are not skipped automatically. If the video isn't full screen (for example, the page took longer than 10 s to load), share it again. To use the remote-controlled helper for YouTube too, set `youtube_plain_browser` to `false`.
 
 - This needs Android, with the app installed through **Instalar** in Chrome. iPhones don't let web apps appear in the Share menu.
 - If **TV** isn't in the Share menu, the app was installed before this feature existed: uninstall it (long press the icon → Uninstall), open the link again, and tap **Instalar**.
-- If the TV shows **"Inicie sessão para confirmar que não é um bot"** (Sign in to confirm you're not a bot), YouTube doesn't trust the laptop's internet connection, which happens often on 4G/mobile internet. Sign in once in the TV's Firefox: on the laptop run `./youtube-login.sh`, sign in to your Google account in the window that opens, and close it. The TV profile keeps the sign-in, so this is needed only once (until Google logs you out). The log shows `YouTube asks to sign in` when this happens.
+- If the TV shows **"Inicie sessão para confirmar que não é um bot"** (Sign in to confirm you're not a bot), YouTube doesn't trust the laptop's internet connection, which happens often on 4G/mobile internet. Sign in once in the TV's Firefox: on the laptop run `./youtube-login.sh`, sign in to your Google account in the window that opens, and close it. The TV profile keeps the sign-in, so this is needed only once (until Google logs you out).
 - Only YouTube videos are accepted (`youtu.be/…`, `youtube.com/watch?v=…`, Shorts, live). The laptop opens them as `www.youtube.com/watch?v=…`, keeping the playlist and start time. Other links get "Só links do YouTube podem ser enviados para a TV".
 
 The QR code contains a secret key (after `#k=`), which the phone remembers. **Keep the code private: whoever scans it can control the TV.** To revoke all phones, delete `relay_secret` from `~/.config/tv-remote/config.json`, restart the server (`./install.sh`), and scan the new code with each phone.
@@ -242,6 +244,7 @@ It was tested in Firefox 149: RTP 1, RTP 2 and RTP Notícias go full screen and 
 | `kiosk` | `true` | full screen with no tabs or address bar (`false` opens a normal window) |
 | `dedicated_profile` | `true` | uses a separate Firefox profile with autoplay allowed and no "restore session" prompt |
 | `fullscreen_player` | `true` | puts only the video player in full screen (needs `dedicated_profile`) |
+| `youtube_plain_browser` | `true` | opens shared YouTube videos without remote control and presses YouTube's `f` key for full screen (needs `xdotool`) |
 | `marionette_port` | `2828` | local port used to control Firefox |
 | `tv_display` | `auto` | screen that shows the channel: `auto` (the external TV), an output name such as `HDMI-1`, or `none` |
 | `auto_reject_cookies` | `true` | answer cookie notices on channel pages with the option that refuses cookies (never accept) |

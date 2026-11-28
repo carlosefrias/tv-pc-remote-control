@@ -45,6 +45,11 @@ DEFAULT_CONFIG = {
     # start it if it waits for a click, and unmute it. Needs dedicated_profile.
     "fullscreen_player": True,
     "marionette_port": 2828,
+    # Shared YouTube videos open in Firefox WITHOUT remote control: YouTube
+    # stops videos after about a minute in a remote-controlled browser
+    # ("Algo correu mal"). Full screen is then YouTube's own "f" key, typed
+    # with xdotool. Set false to use the fullscreen helper for YouTube too.
+    "youtube_plain_browser": True,
     # Which screen shows the channel: "auto" = the TV (external HDMI/DP screen),
     # an xrandr output name such as "HDMI-1", or "none" to leave Firefox where it opens.
     "tv_display": "auto",
@@ -244,19 +249,53 @@ def play(cfg, channel):
     open_url(cfg, channel["url"], channel["id"])
 
 
-def open_url(cfg, url, current=None):
-    """Show `url` on the TV. `current` is the channel id (None for a shared video)."""
+def open_url(cfg, url, current=None, plain=False):
+    """Show `url` on the TV. `current` is the channel id (None for a shared video).
+    plain=True: a normal Firefox (no Marionette); full screen by YouTube's "f" key."""
     with lock:
         state["gen"] += 1
         kill_firefox()
-        helper = use_fullscreen_helper(cfg)
+        helper = use_fullscreen_helper(cfg) and not plain
         tv = display.find_tv(cfg.get("tv_display", "auto"))
         launch_firefox(cfg, url, helper)
         state["current"] = current
         if helper:
             start_fullscreen_helper(cfg, state["gen"], url, tv)
+        elif plain:
+            threading.Thread(target=youtube_fullscreen, args=(state["gen"], tv), daemon=True).start()
         elif tv:
             threading.Thread(target=display.move_with_wm, args=(tv,), daemon=True).start()
+
+
+def youtube_plain(cfg):
+    """Open YouTube without remote control? Needs xdotool for the "f" key."""
+    if not cfg.get("youtube_plain_browser", True):
+        return False
+    if not shutil.which("xdotool"):
+        fullscreen.log("xdotool not installed (run ./install.sh) - opening YouTube with the "
+                       "fullscreen helper, which YouTube may stop after a minute")
+        return False
+    return True
+
+
+def youtube_fullscreen(gen, tv, wait=10.0):
+    """Put the TV on the YouTube player without remote control: move Firefox to
+    the TV, then type YouTube's own "f" (full screen) key once the page has loaded."""
+    if tv:
+        display.move_with_wm(tv)
+    deadline = time.time() + wait
+    while time.time() < deadline:
+        if state["gen"] != gen:
+            return  # the channel was changed meanwhile
+        time.sleep(0.5)
+    try:
+        r = subprocess.run(["xdotool", "search", "--onlyvisible", "--class", "firefox",
+                            "windowactivate", "--sync", "key", "f"],
+                           env=display.x_env(), timeout=15, capture_output=True, text=True)
+        fullscreen.log("YouTube: pressed 'f' (full screen)%s" %
+                       ("" if r.returncode == 0 else " - xdotool failed: %s" % r.stderr.strip()[:120]))
+    except (OSError, subprocess.SubprocessError) as e:
+        fullscreen.log("YouTube: could not press 'f': %s" % e)
 
 
 def stop():
@@ -315,7 +354,7 @@ def api_call(cfg, cmd, args):
         # A video shared from the phone's YouTube app (Partilhar -> TV).
         url = youtube.watch_url(args.get("url"))
         fullscreen.log("shared video: %s" % url)
-        open_url(cfg, url)
+        open_url(cfg, url, plain=youtube_plain(cfg))
         return {"ok": True, "current": None, "url": url}
     elif cmd == "stop":
         stop()
