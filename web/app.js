@@ -465,4 +465,49 @@
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(function () {});
   }
+
+  // ------------------------------------------------------------------ install button
+  // Shown only in the browser while the app isn't installed. Android browsers
+  // (Chrome, Samsung Internet, Edge) fire beforeinstallprompt only then; it
+  // needs the https (GitHub Pages) version. iOS has no install API, so there the
+  // button shows the Share -> Add to Home Screen steps.
+  (function () {
+    var bar = $('installBar'), btn = $('installBtn'), text = $('installText');
+    var installed = navigator.standalone === true ||
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    if (installed) return;
+    var show = function () { bar.className = 'install-bar'; };
+    var hide = function () { bar.className = 'install-bar hidden'; };
+    var prompt = null;
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); // our button replaces Chrome's small banner
+      prompt = e;
+      show();
+    });
+    window.addEventListener('appinstalled', function () {
+      prompt = null;
+      hide();
+      toast('App instalada: abra-a pelo ícone TV');
+    });
+
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios) show();
+
+    btn.onclick = function () {
+      if (prompt) {
+        var p = prompt;
+        prompt = null; // each prompt can be used only once
+        p.prompt();
+        p.userChoice.then(function (choice) {
+          if (choice && choice.outcome === 'accepted') hide();
+        }, function () {});
+        hide(); // comes back on the next visit if it wasn't installed
+      } else if (ios) {
+        text.innerHTML = 'Toque em <b>Partilhar</b> (□↑) e depois em <b>Adicionar ao ecrã principal</b>.';
+        btn.className = 'primary hidden';
+      }
+    };
+  })();
 })();

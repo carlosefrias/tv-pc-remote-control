@@ -43,9 +43,11 @@ The phone app is a web page, so there's nothing to install from an app store. Th
    ```
 
 2. **Scan the QR code with the phone's camera** and tap the link that appears. If the camera app doesn't recognise QR codes, use Google Lens.
-3. The channel grid opens, and next to **TV** it shows **● ligado**. Turn it into an app icon:
-   - **Android (Chrome):** menu **⋮** → **Add to Home screen** (or **Install app**)
-   - **iPhone (Safari):** **Share** → **Add to Home Screen**
+3. The channel grid opens, and next to **TV** it shows **● ligado**. Turn it into an app icon. While the app isn't installed, a blue bar at the top shows an **Instalar** button:
+   - **Android (Chrome, Samsung Internet, Edge):** tap **Instalar** and confirm. If the bar doesn't appear, use the menu **⋮** → **Add to Home screen** (or **Install app**). Firefox on Android doesn't show the bar.
+   - **iPhone (Safari):** tap **Instalar** to see the steps: **Share** → **Add to Home Screen**. iPhones can't tell a web page whether the app is already installed, so in Safari the bar is always shown.
+
+   Once the app is installed, the bar no longer appears.
 
 From now on, just tap the **TV** icon on the phone's home screen. To add another phone, for example for someone else in the house, run `./show-qr.sh` on the laptop and scan the code again.
 
