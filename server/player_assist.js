@@ -62,8 +62,14 @@ videos.forEach(function (v) {
   if (a > bestArea) { bestArea = a; main = v; }
 });
 
+// YouTube's "Sign in to confirm you're not a bot" wall: only signing in helps
+// (./youtube-login.sh), so report it for the log.
+var ytWall = document.querySelector('.yt-playability-error-supported-renderers, .ytp-error');
+var ytBlocked = !!(ytWall && /\bbot\b/i.test(ytWall.textContent || ''));
+
 var fsEl = document.fullscreenElement;
 var res = { url: location.href, video: !!main, fullscreen: !!fsEl, playing: false, muted: false };
+if (ytBlocked) res.blocked = 'youtube-sign-in';
 var nag = dismissNag();
 if (nag) { res.dismissed = nag; res.action = 'dismiss-popup'; }
 

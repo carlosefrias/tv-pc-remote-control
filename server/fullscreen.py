@@ -267,6 +267,7 @@ def assist(port, keep_going, url, tv=None, fast_secs=60, on_status=None, refuse_
         consent_clicks = 0
         drm_wait = cdm_ready is not None and not cdm_ready()
         drm_probed = False
+        warned_signin = False
         if drm_wait:
             log("DRM: Widevine is not installed yet - Firefox will download it")
         while keep_going():
@@ -303,6 +304,9 @@ def assist(port, keep_going, url, tv=None, fast_secs=60, on_status=None, refuse_
                 res = {"error": str(e)[:120]}
             if res.get("dismissed"):
                 log("popup: clicked %r" % res["dismissed"])
+            if res.get("blocked") == "youtube-sign-in" and not warned_signin:
+                warned_signin = True
+                log("YouTube asks to sign in ('confirm you're not a bot'): run ./youtube-login.sh once")
             if res.get("skip"):
                 try:
                     m.click(*res["skip"])

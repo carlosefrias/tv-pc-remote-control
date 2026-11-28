@@ -57,6 +57,7 @@ In the YouTube app (or YouTube in the browser), tap **Partilhar** (Share) under 
 
 - This needs Android, with the app installed through **Instalar** in Chrome. iPhones don't let web apps appear in the Share menu.
 - If **TV** isn't in the Share menu, the app was installed before this feature existed: uninstall it (long press the icon → Uninstall), open the link again, and tap **Instalar**.
+- If the TV shows **"Inicie sessão para confirmar que não é um bot"** (Sign in to confirm you're not a bot), YouTube doesn't trust the laptop's internet connection, which happens often on 4G/mobile internet. Sign in once in the TV's Firefox: on the laptop run `./youtube-login.sh`, sign in to your Google account in the window that opens, and close it. The TV profile keeps the sign-in, so this is needed only once (until Google logs you out). The log shows `YouTube asks to sign in` when this happens.
 - Only YouTube videos are accepted (`youtu.be/…`, `youtube.com/watch?v=…`, Shorts, live). The laptop opens them as `www.youtube.com/watch?v=…`, keeping the playlist and start time. Other links get "Só links do YouTube podem ser enviados para a TV".
 
 The QR code contains a secret key (after `#k=`), which the phone remembers. **Keep the code private: whoever scans it can control the TV.** To revoke all phones, delete `relay_secret` from `~/.config/tv-remote/config.json`, restart the server (`./install.sh`), and scan the new code with each phone.
