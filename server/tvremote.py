@@ -76,6 +76,12 @@ FIREFOX_PREFS = {
     "toolkit.telemetry.reportingPolicy.firstRun": False,
     "media.autoplay.default": 0,          # allow audio+video autoplay
     "media.autoplay.blocking_policy": 0,
+    # RTP 1 is protected (DRM: Widevine). Some Linux Firefox builds ship with
+    # DRM off and ask on a bar that kiosk mode hides, so switch it on here.
+    "media.eme.enabled": True,
+    "media.gmp-widevinecdm.enabled": True,
+    "media.gmp-widevinecdm.visible": True,
+    "media.gmp-manager.updateEnabled": True,
     "full-screen-api.warning.timeout": 0,
     "media.videocontrols.picture-in-picture.video-toggle.enabled": False,  # no "Pop out this video" over the picture
     "full-screen-api.transition-duration.enter": "0 0",
@@ -161,6 +167,14 @@ def prepare_profile(cfg):
     (PROFILE_DIR / "user.js").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def widevine_installed():
+    """True once Firefox has downloaded the Widevine DRM module into the TV profile."""
+    for lib in PROFILE_DIR.glob("gmp-widevinecdm/*/*widevinecdm*"):
+        if lib.suffix in (".so", ".dll", ".dylib"):
+            return True
+    return False
+
+
 def firefox_command(cfg, url, helper=False):
     """helper=True: start with Marionette on about:blank; the fullscreen helper
     then opens `url` itself (much faster than waiting for the page to load)."""
@@ -210,7 +224,8 @@ def start_fullscreen_helper(cfg, gen, url, tv):
 
     def run():
         port = int(cfg.get("marionette_port", 2828))
-        if fullscreen.assist(port, keep_going, url, tv=tv, refuse_cookies=cfg.get("auto_reject_cookies", True)):
+        if fullscreen.assist(port, keep_going, url, tv=tv, refuse_cookies=cfg.get("auto_reject_cookies", True),
+                             cdm_ready=widevine_installed):
             return
         # Couldn't control Firefox: at least show the page (whole page, kiosk).
         with lock:

@@ -223,7 +223,16 @@ def connect(port, keep_going, timeout=15.0):
     return None
 
 
-def assist(port, keep_going, url, tv=None, fast_secs=60, on_status=None, refuse_cookies=True):
+# Asking for Widevine makes Firefox download it if it is missing.
+EME_PROBE_JS = r"""
+if (!navigator.requestMediaKeySystemAccess) return 'no EME API';
+navigator.requestMediaKeySystemAccess('com.widevine.alpha', [{initDataTypes: ['cenc'],
+  videoCapabilities: [{contentType: 'video/mp4; codecs="avc1.42E01E"'}]}]).catch(function () {});
+return 'asked';
+"""
+
+
+def assist(port, keep_going, url, tv=None, fast_secs=60, on_status=None, refuse_cookies=True, cdm_ready=None):
     """Open `url` in the Firefox listening on `port` (started on about:blank) and
     keep its player fullscreen/playing until keep_going() turns False or Firefox exits.
     If `tv` (a monitor from display.find_tv) is given, the window is moved there first.
@@ -232,6 +241,11 @@ def assist(port, keep_going, url, tv=None, fast_secs=60, on_status=None, refuse_
     player goes back to fullscreen if something knocks it out).
     Returns False if Firefox could not be controlled (the caller should then open
     the page without the helper), True otherwise.
+
+    cdm_ready() tells whether the Widevine DRM module is installed. If it is not,
+    Firefox downloads it (10-40 s) the first time a page asks for it, but a
+    protected channel (RTP 1) has already shown its error by then: so the page
+    is opened again once the module is there, if nothing is playing.
     """
     m = connect(port, keep_going)
     if m is None:
@@ -251,8 +265,31 @@ def assist(port, keep_going, url, tv=None, fast_secs=60, on_status=None, refuse_
         start, last = time.time(), None
         clicks = [0]  # shared with run_in_frame
         consent_clicks = 0
+        drm_wait = cdm_ready is not None and not cdm_ready()
+        drm_probed = False
+        if drm_wait:
+            log("DRM: Widevine is not installed yet - Firefox will download it")
         while keep_going():
             elapsed = time.time() - start
+            if drm_wait:
+                if cdm_ready():
+                    drm_wait = False
+                    if not (last or {}).get("playing"):
+                        log("DRM: Widevine installed - opening the page again")
+                        time.sleep(2)  # let Firefox finish registering it
+                        try:
+                            m.send("WebDriver:Navigate", {"url": url})
+                        except MarionetteError as e:
+                            log("could not open the page again: %s" % e)
+                        start, clicks[0], consent_clicks = time.time(), 0, 0
+                        continue
+                    log("DRM: Widevine installed")
+                elif not drm_probed and elapsed > 3:
+                    try:
+                        m.execute(EME_PROBE_JS)
+                        drm_probed = True
+                    except MarionetteError:
+                        pass
             # Cookie notices block many players until answered: refuse them
             # (up to 3 clicks, for notices with a second step) in the first 45 s.
             if refuse_cookies and consent_clicks < 3 and elapsed < 45:
