@@ -23,6 +23,7 @@ import channels
 import display
 import fullscreen
 import relay
+import youtube
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB_DIR = ROOT / "web"
@@ -240,15 +241,20 @@ def start_fullscreen_helper(cfg, gen, url, tv):
 
 
 def play(cfg, channel):
+    open_url(cfg, channel["url"], channel["id"])
+
+
+def open_url(cfg, url, current=None):
+    """Show `url` on the TV. `current` is the channel id (None for a shared video)."""
     with lock:
         state["gen"] += 1
         kill_firefox()
         helper = use_fullscreen_helper(cfg)
         tv = display.find_tv(cfg.get("tv_display", "auto"))
-        launch_firefox(cfg, channel["url"], helper)
-        state["current"] = channel["id"]
+        launch_firefox(cfg, url, helper)
+        state["current"] = current
         if helper:
-            start_fullscreen_helper(cfg, state["gen"], channel["url"], tv)
+            start_fullscreen_helper(cfg, state["gen"], url, tv)
         elif tv:
             threading.Thread(target=display.move_with_wm, args=(tv,), daemon=True).start()
 
@@ -305,6 +311,12 @@ def api_call(cfg, cmd, args):
         if not 0 <= cid < len(chans):
             raise NotFound("no such channel")
         play(cfg, chans[cid])
+    elif cmd == "open":
+        # A video shared from the phone's YouTube app (Partilhar -> TV).
+        url = youtube.watch_url(args.get("url"))
+        fullscreen.log("shared video: %s" % url)
+        open_url(cfg, url)
+        return {"ok": True, "current": None, "url": url}
     elif cmd == "stop":
         stop()
     elif cmd == "volume":
@@ -366,6 +378,7 @@ class Handler(SimpleHTTPRequestHandler):
         ("GET", "/api/channels"): "channels",
         ("PUT", "/api/channels"): "save",
         ("POST", "/api/play"): "play",
+        ("POST", "/api/open"): "open",
         ("POST", "/api/stop"): "stop",
         ("POST", "/api/volume"): "volume",
         ("POST", "/api/shutdown"): "shutdown",

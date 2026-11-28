@@ -112,6 +112,16 @@ var AD_FLAGS = /(^|\s)(jw-flag-ads|[\w-]*ad-(playing|loading|active|showing))(\s
 var adPlaying = videos.some(function (v) { return v !== main && !v.paused && v.currentTime > 0; }) ||
   AD_FLAGS.test(String(box.className));
 res.ad = adPlaying;
+
+// YouTube's "Skip ad" button, once it shows: the server clicks it for real
+// (`skip: [x, y]`), as a script click may be ignored.
+var skipBtn = document.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button');
+if (skipBtn) {
+  var sr = skipBtn.getBoundingClientRect();
+  if (sr.width > 0 && sr.height > 0 && getComputedStyle(skipBtn).visibility !== 'hidden' && skipBtn.offsetParent !== null) {
+    res.skip = [Math.round(sr.left + sr.width / 2), Math.round(sr.top + sr.height / 2)];
+  }
+}
 res.player = (box.id ? '#' + box.id : '') + (typeof box.className === 'string' ? '.' + box.className.trim().split(/\s+/)[0] : '');
 
 // 1) Fullscreen the player (inside an iframe the iframe itself is already

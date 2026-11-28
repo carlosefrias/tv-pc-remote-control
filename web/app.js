@@ -40,7 +40,7 @@
   // ------------------------------------------------------------------ local transport
   function LocalTransport(token) {
     var routes = {
-      channels: ['GET', '/api/channels'], save: ['PUT', '/api/channels'], play: ['POST', '/api/play'],
+      channels: ['GET', '/api/channels'], save: ['PUT', '/api/channels'], play: ['POST', '/api/play'], open: ['POST', '/api/open'],
       stop: ['POST', '/api/stop'], volume: ['POST', '/api/volume'], shutdown: ['POST', '/api/shutdown']
     };
     this.mode = 'local';
@@ -445,6 +445,29 @@
     }).catch(fail);
   };
 
+  // ------------------------------------------------------------------ shared videos
+  // Partilhar -> TV in the YouTube app opens this app as ./?shared_text=<link>
+  // (see share_target in manifest.webmanifest); the laptop then plays it on the TV.
+  function sharedParam(name) {
+    var m = new RegExp('[?&]' + name + '=([^&#]*)').exec(location.search);
+    if (!m) return '';
+    try { return decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return ''; }
+  }
+
+  function sendShared() {
+    var shared = sharedParam('shared_url') || sharedParam('shared_text') || sharedParam('shared_title');
+    if (!/[?&]shared_/.test(location.search)) return;
+    // Forget the link, so reopening/refreshing the app doesn't send it again.
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    if (!transport) { toast('Leia primeiro o QR code do portátil', true); return; }
+    if (!/https?:\/\//.test(shared)) { toast('Não recebi nenhum link para enviar', true); return; }
+    toast('A enviar para a TV…');
+    transport.request('open', { url: shared }).then(function (res) {
+      remember(res); ok(); renderGrid();
+      toast('▶ Vídeo do YouTube na TV');
+    }).catch(fail);
+  }
+
   // ------------------------------------------------------------------ start
   transport = initTransport();
   activeGroup = store(KEYS.group) || 'PT';
@@ -454,6 +477,7 @@
     render();
   }
   load();
+  sendShared();
   // Refresh when the app comes back to the foreground (at most once a minute
   // through the internet: ntfy.sh allows 250 messages a day).
   document.addEventListener('visibilitychange', function () {

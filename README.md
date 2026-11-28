@@ -51,6 +51,14 @@ The phone app is a web page, so there's nothing to install from an app store. Th
 
 From now on, just tap the **TV** icon on the phone's home screen. To add another phone, for example for someone else in the house, run `./show-qr.sh` on the laptop and scan the code again.
 
+### Send a YouTube video to the TV
+
+In the YouTube app (or YouTube in the browser), tap **Partilhar** (Share) under the video and choose **TV**. The TV app opens, shows "A enviar para a TV…", and the laptop plays the video full screen on the TV. Cookie notices are refused, and YouTube's "Skip ad" button is clicked when it shows. Ads that can't be skipped play as usual. Use the app's ⏹ button, or pick a channel, to stop.
+
+- This needs Android, with the app installed through **Instalar** in Chrome. iPhones don't let web apps appear in the Share menu.
+- If **TV** isn't in the Share menu, the app was installed before this feature existed: uninstall it (long press the icon → Uninstall), open the link again, and tap **Instalar**.
+- Only YouTube videos are accepted (`youtu.be/…`, `youtube.com/watch?v=…`, Shorts, live). The laptop opens them as `www.youtube.com/watch?v=…`, keeping the playlist and start time. Other links get "Só links do YouTube podem ser enviados para a TV".
+
 The QR code contains a secret key (after `#k=`), which the phone remembers. **Keep the code private: whoever scans it can control the TV.** To revoke all phones, delete `relay_secret` from `~/.config/tv-remote/config.json`, restart the server (`./install.sh`), and scan the new code with each phone.
 
 ### 2. Watch TV

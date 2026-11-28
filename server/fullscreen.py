@@ -303,6 +303,12 @@ def assist(port, keep_going, url, tv=None, fast_secs=60, on_status=None, refuse_
                 res = {"error": str(e)[:120]}
             if res.get("dismissed"):
                 log("popup: clicked %r" % res["dismissed"])
+            if res.get("skip"):
+                try:
+                    m.click(*res["skip"])
+                    log("ad: clicked 'Skip'")
+                except MarionetteError as e:
+                    log("ad: could not click 'Skip': %s" % str(e)[:120])
             if res.get("frame") and not res.get("video"):
                 # The player is inside an iframe: run the assist in there too.
                 inner = run_in_frame(m, res["frame"], elapsed, clicks)
