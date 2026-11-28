@@ -53,6 +53,10 @@ From now on, just tap the **TV** icon on the phone's home screen. To add another
 
 ### Send a YouTube video to the TV
 
+<p align="center">
+  <img src="docs/share-youtube.gif" alt="Sending a YouTube video to the TV: in the YouTube app tap Partilhar, choose TV in the share menu, the TV app shows 'A enviar para a TV…', and the video plays full screen on the TV" width="640">
+</p>
+
 In the YouTube app (or YouTube in the browser), tap **Partilhar** (Share) under the video and choose **TV**. The TV app opens, shows "A enviar para a TV…", and the laptop plays the video full screen on the TV. Cookie notices are refused, and YouTube's "Skip ad" button is clicked when it shows. Ads that can't be skipped play as usual. Use the app's ⏹ button, or pick a channel, to stop.
 
 - This needs Android, with the app installed through **Instalar** in Chrome. iPhones don't let web apps appear in the Share menu.
