@@ -12,10 +12,14 @@ RTP 1 | https://www.rtp.pt/play/direto/rtp1 | Generalistas
 RTP 2 | https://www.rtp.pt/play/direto/rtp2 | Generalistas
 RTP Memória | https://www.rtp.pt/play/direto/rtpmemoria | Generalistas
 Band (Brasil) | https://beyond.spalla.io/player/?live=019a797e-eeb8-7eda-9518-132403ccb160 | Generalistas
+TV Cultura (Brasil) | https://cultura.uol.com.br/aovivo/ | Generalistas
+Novo Tempo (Brasil) | https://ntplay.com/pt/aovivo | Generalistas
 RTP Notícias | https://www.rtp.pt/play/direto/rtp3 | Notícias
 CNN Portugal | https://cnnportugal.iol.pt/direto | Notícias
 Euronews | https://pt.euronews.com/live | Notícias
 ARTV Parlamento | https://canal.parlamento.pt/ | Notícias
+Canal Rural (Brasil) | https://www.canalrural.com.br/ao-vivo/ | Notícias
+Canal Gov (Brasil) | https://canalgov.ebc.com.br/ao-vivo | Notícias
 RTP Desporto 1 | https://www.rtp.pt/play/direto/rtpdesporto1 | Desporto
 RTP Madeira | https://www.rtp.pt/play/direto/rtpmadeira | Regionais e Internacionais
 RTP Açores | https://www.rtp.pt/play/direto/rtpacores | Regionais e Internacionais
@@ -33,7 +37,13 @@ NBC News NOW | https://www.nbcnews.com/now | News
 GB News | https://www.gbnews.com/watch/live | News
 TRT World | https://www.trtworld.com/live | News
 Euronews | https://www.euronews.com/live | News
+RTÉ News (Ireland) | https://www.rte.ie/news/player/ | News
+Global News (Canada) | https://globalnews.ca/live/national/ | News
+CGTN | https://www.cgtn.com/tv | News
+CBS News New York | https://www.cbsnews.com/newyork/live/ | News
+NBC 4 New York | https://www.nbcnewyork.com/watch/ | News
 CNN Headlines | https://pluto.tv/gb_ie/watch/live-tv/31433/ | News
+Bloomberg TV+ | https://pluto.tv/gb_ie/watch/live-tv/31530/ | News
 Pluto TV Movies | https://pluto.tv/gb_ie/watch/live-tv/31182/ | Movies
 Pluto TV Action | https://pluto.tv/gb_ie/watch/live-tv/29318/ | Movies
 Pluto TV Thrillers | https://pluto.tv/gb_ie/watch/live-tv/29324/ | Movies
@@ -43,6 +53,7 @@ Pluto TV Westerns | https://pluto.tv/gb_ie/watch/live-tv/20563/ | Movies
 Pluto TV Family Movie Club | https://pluto.tv/gb_ie/watch/live-tv/29655/ | Movies
 British Screen Classics | https://pluto.tv/gb_ie/watch/live-tv/28942/ | Movies
 Curzon | https://pluto.tv/gb_ie/watch/live-tv/28699/ | Movies
+Pluto TV Christmas | https://pluto.tv/gb_ie/watch/live-tv/32666/ | Movies
 Pluto TV Drama | https://pluto.tv/gb_ie/watch/live-tv/18968/ | Series
 Pluto TV Crime Drama | https://pluto.tv/gb_ie/watch/live-tv/31372/ | Series
 CSI | https://pluto.tv/gb_ie/watch/live-tv/19553/ | Series
@@ -51,16 +62,49 @@ Pluto TV Classic TV | https://pluto.tv/gb_ie/watch/live-tv/29152/ | Series
 Pluto TV Sci-fi Series | https://pluto.tv/gb_ie/watch/live-tv/19946/ | Series
 Pluto TV Sitcoms | https://pluto.tv/gb_ie/watch/live-tv/30742/ | Series
 Pluto TV Crime | https://pluto.tv/gb_ie/watch/live-tv/28675/ | Series
+Xena: Warrior Princess | https://pluto.tv/gb_ie/watch/live-tv/31397/ | Series
 Pluto TV History | https://pluto.tv/gb_ie/watch/live-tv/18224/ | Documentaries
 Pluto TV Science | https://pluto.tv/gb_ie/watch/live-tv/28988/ | Documentaries
 Pluto TV Space | https://pluto.tv/gb_ie/watch/live-tv/30748/ | Documentaries
 Pluto TV Animals | https://pluto.tv/gb_ie/watch/live-tv/29878/ | Documentaries
 5 Exploring Britain | https://pluto.tv/gb_ie/watch/live-tv/29900/ | Documentaries
 Pluto TV Britain at War | https://pluto.tv/gb_ie/watch/live-tv/28678/ | Documentaries
+True Crime UK | https://pluto.tv/gb_ie/watch/live-tv/31680/ | Documentaries
+Most Haunted | https://pluto.tv/gb_ie/watch/live-tv/29296/ | Documentaries
+Mayday: Air Disaster | https://pluto.tv/gb_ie/watch/live-tv/28516/ | Documentaries
+Bondi Rescue | https://pluto.tv/gb_ie/watch/live-tv/30044/ | Documentaries
+Ice Road Truckers | https://pluto.tv/gb_ie/watch/live-tv/29826/ | Documentaries
 Pluto TV Kids | https://pluto.tv/gb_ie/watch/live-tv/30257/ | Kids
 Pokémon | https://pluto.tv/gb_ie/watch/live-tv/30463/ | Kids
 Teletubbies | https://pluto.tv/gb_ie/watch/live-tv/29529/ | Kids
 Retro Toons | https://pluto.tv/gb_ie/watch/live-tv/29217/ | Kids
+Arthur | https://pluto.tv/gb_ie/watch/live-tv/29342/ | Kids
+The Smurfs | https://pluto.tv/gb_ie/watch/live-tv/29068/ | Kids
+Totally Turtles | https://pluto.tv/gb_ie/watch/live-tv/30179/ | Kids
+The Raccoons | https://pluto.tv/gb_ie/watch/live-tv/31120/ | Kids
+FIFA+ | https://pluto.tv/gb_ie/watch/live-tv/31289/ | Sport
+UFC | https://pluto.tv/gb_ie/watch/live-tv/31392/ | Sport
+Rugby Pass TV | https://pluto.tv/gb_ie/watch/live-tv/30291/ | Sport
+NFL Channel | https://pluto.tv/gb_ie/watch/live-tv/32015/ | Sport
+Tennis Channel | https://pluto.tv/gb_ie/watch/live-tv/28472/ | Sport
+PGA TOUR | https://pluto.tv/gb_ie/watch/live-tv/29000/ | Sport
+Pluto TV Snooker 900 | https://pluto.tv/gb_ie/watch/live-tv/28997/ | Sport
+MODUS Super Series Darts | https://pluto.tv/gb_ie/watch/live-tv/28902/ | Sport
+Rally TV | https://pluto.tv/gb_ie/watch/live-tv/31839/ | Sport
+World Poker Tour | https://pluto.tv/gb_ie/watch/live-tv/31909/ | Sport
+Pluto TV Reality | https://pluto.tv/gb_ie/watch/live-tv/19262/ | Reality & Entertainment
+The Real Housewives | https://pluto.tv/gb_ie/watch/live-tv/30340/ | Reality & Entertainment
+Hell's Kitchen | https://pluto.tv/gb_ie/watch/live-tv/29595/ | Reality & Entertainment
+The Graham Norton Show | https://pluto.tv/gb_ie/watch/live-tv/31838/ | Reality & Entertainment
+Whose Line Is It Anyway? | https://pluto.tv/gb_ie/watch/live-tv/29540/ | Reality & Entertainment
+Mythbusters | https://pluto.tv/gb_ie/watch/live-tv/29857/ | Reality & Entertainment
+Judge Judy | https://pluto.tv/gb_ie/watch/live-tv/29573/ | Reality & Entertainment
+South Park | https://pluto.tv/gb_ie/watch/live-tv/30252/ | Comedy
+Funny AF | https://pluto.tv/gb_ie/watch/live-tv/30632/ | Comedy
+Pluto TV Animation | https://pluto.tv/gb_ie/watch/live-tv/28961/ | Comedy
+Homes Under the Hammer | https://pluto.tv/gb_ie/watch/live-tv/29822/ | Lifestyle
+Pluto TV Food | https://pluto.tv/gb_ie/watch/live-tv/29177/ | Lifestyle
+Antiques Road Trip | https://pluto.tv/gb_ie/watch/live-tv/29076/ | Lifestyle
 
 [DE]
 Das Erste | https://www.ardmediathek.de/live/Y3JpZDovL2Rhc2Vyc3RlLmRlL2xpdmUvY2xpcC9hYmNhMDdhMy0zNDc2LTQ4NTEtYjE2Mi1mZGU4ZjY0NmQ0YzQ | Vollprogramme

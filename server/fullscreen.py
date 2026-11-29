@@ -20,7 +20,11 @@ CONSENT_JS = (Path(__file__).resolve().parent / "consent_reject.js").read_text(e
 CONSENT_FRAMES_JS = r"""
 return [...document.querySelectorAll('iframe')].filter(function (f) {
   var r = f.getBoundingClientRect();
-  return r.width > 50 && r.height > 50 && /consent|cmp|privacy|sourcepoint|sp_message|didomi|onetrust|usercentrics|cookie|trustarc|quantcast/i
+  if (r.width <= 50 || r.height <= 50) return false;
+  // Consent-tool frames, and big frames such as an embedded player that shows
+  // its own cookie notice (RTE News). Only refusing buttons are ever clicked.
+  return (r.width >= 300 && r.height >= 150) ||
+    /consent|cmp|privacy|sourcepoint|sp_message|didomi|onetrust|usercentrics|cookie|trustarc|quantcast/i
     .test((f.src || '') + ' ' + (f.id || '') + ' ' + (f.name || '') + ' ' + (f.title || ''));
 });
 """

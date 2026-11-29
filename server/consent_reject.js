@@ -49,6 +49,10 @@ roots(document, []).forEach(function (root) {
     'button,a,[role=button],input[type=button],input[type=submit],[class*="btn" i],[class*="button" i]'), function (el) {
     var text = label(el);
     if (!text || text.length > 60 || !visible(el) || SETTINGS.test(text)) return;
+    // A container of several buttons (e.g. a [class*=button] row holding
+    // "Allow Only Necessary" and "Allow All"): clicking its centre could hit the
+    // accepting one, so only the buttons themselves count.
+    if (el.querySelector('button,a,[role=button],input[type=button],input[type=submit]')) return;
     var rank = -1;
     if (NECESSARY_ONLY.test(text)) rank = REFUSE.length;          // after explicit "reject"
     else if (ACCEPTS.test(text) && !NEGATED.test(text)) return;   // accepting: never

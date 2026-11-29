@@ -128,16 +128,25 @@ The TV is in **Germany**, so what matters is what the broadcasters allow **outsi
 | ARTV Parlamento | `canal.parlamento.pt` |
 | Euronews (Portuguese) | `pt.euronews.com/live` |
 | Band (Brazil: news, entertainment, some novelas) | Band's own live player (`beyond.spalla.io/player/?live=…`), the one embedded in `band.com.br/ao-vivo` |
+| TV Cultura (Brazil: public TV, culture, children's programmes) | `cultura.uol.com.br/aovivo` |
+| Novo Tempo (Brazil: Adventist channel, family and religious programmes) | `ntplay.com/pt/aovivo` |
+| Canal Rural (Brazil: farming news and cattle auctions) | `canalrural.com.br/ao-vivo` |
+| Canal Gov (Brazil: federal government channel) | `canalgov.ebc.com.br/ao-vivo` |
 
 **English**: all free, with no login, and all playing full screen in tests within 8–18 s:
 
 | Channel | Page |
 |---|---|
 | Sky News, Al Jazeera English, CNA, NHK World, ABC News Live, CBS News 24/7, NBC News NOW, GB News, TRT World, Euronews | each broadcaster's own live page |
-| CNN Headlines, Pluto TV Kids, Pokémon, Teletubbies, Retro Toons | [Pluto TV](https://pluto.tv) (free, ad-supported, UK/Ireland line-up) |
-| **Movies:** Pluto TV Movies, Action, Thrillers, Sci-Fi, Comedy Movies, Westerns, Family Movie Club, British Screen Classics, Curzon (arthouse) | Pluto TV |
-| **Series:** Pluto TV Drama, Crime Drama, CSI, Sherlock, Classic TV, Sci-fi Series, Sitcoms, Crime (true crime) | Pluto TV |
-| **Documentaries:** Pluto TV History, Science, Space, Animals, 5 Exploring Britain, Britain at War | Pluto TV |
+| RTÉ News (Ireland), Global News (Canada), CGTN, CBS News New York, NBC 4 New York (local New York news) | each broadcaster's own live page |
+| CNN Headlines, Bloomberg TV+, Pluto TV Kids, Pokémon, Teletubbies, Retro Toons, Arthur, The Smurfs, Totally Turtles, The Raccoons | [Pluto TV](https://pluto.tv) (free, ad-supported, UK/Ireland line-up) |
+| **Movies:** Pluto TV Movies, Action, Thrillers, Sci-Fi, Comedy Movies, Westerns, Family Movie Club, British Screen Classics, Curzon (arthouse), Pluto TV Christmas | Pluto TV |
+| **Series:** Pluto TV Drama, Crime Drama, CSI, Sherlock, Classic TV, Sci-fi Series, Sitcoms, Crime (true crime), Xena: Warrior Princess | Pluto TV |
+| **Documentaries:** Pluto TV History, Science, Space, Animals, 5 Exploring Britain, Britain at War, True Crime UK, Most Haunted, Mayday: Air Disaster, Bondi Rescue, Ice Road Truckers | Pluto TV |
+| **Sport:** FIFA+, UFC, Rugby Pass TV, NFL Channel, Tennis Channel, PGA TOUR, Snooker 900, MODUS Super Series Darts, Rally TV, World Poker Tour | Pluto TV |
+| **Reality & Entertainment:** Pluto TV Reality, The Real Housewives, Hell's Kitchen, The Graham Norton Show, Whose Line Is It Anyway?, Mythbusters, Judge Judy | Pluto TV |
+| **Comedy:** South Park, Funny AF, Pluto TV Animation | Pluto TV |
+| **Lifestyle:** Homes Under the Hammer, Pluto TV Food, Antiques Road Trip | Pluto TV |
 
 **Deutsch**: all free, with no login:
 
@@ -154,7 +163,7 @@ The regional stations show local news, magazines and talk shows, repeated in a l
 
 Band opens its player page directly, not `band.com.br/ao-vivo`, because that site sometimes shows a Cloudflare "Verify you are human" check to the TV's automated Firefox. The player sometimes shows an ad of about 30 s first. If Band changes its player and the channel stops working, the current link is in the page source of `band.com.br/ao-vivo`.
 
-The Pluto TV channels play full screen within about 10–20 s, and show ad breaks like normal TV. Pluto TV's movies, series and documentaries are all in English; there is no free Portuguese movie or series channel that works from abroad (RTP Memória, already in the list, shows older Portuguese series and films).
+The Pluto TV channels play full screen within about 10–20 s, and show ad breaks like normal TV. The Pluto TV sport channels show recorded matches, highlights and magazines, not live events. Pluto TV's movies, series and documentaries are all in English; there is no free Portuguese movie or series channel that works from abroad (RTP Memória, already in the list, shows older Portuguese series and films).
 
 On ARD alpha, like on RTP, some programmes are not shown in the live stream for rights reasons, and a notice is shown instead while they are on.
 
@@ -175,6 +184,15 @@ Not included for now (checked in November 2026):
 | SBT | Its live stream (a YouTube embed) says "The uploader has not made this video available in your country". |
 | RedeTV! | Its live player (Dailymotion) says "This content is no longer available". |
 | Brazilian novela channels (Globoplay Novelas, Viva, Pluto TV Novelas…) | Paid, or only in Brazil. Pluto TV's Brazilian line-up isn't offered from the UK. |
+| ABC7 New York, FOX 5 New York, LiveNOW from FOX, Scripps News, i24NEWS, Arirang, Bloomberg (own site), FOX Weather | The player doesn't start in the automated Firefox (or shows only its logo). |
+| C-SPAN | "Let's confirm you are human" check. |
+| BBC iPlayer, ITVX, Channel 4, My5, UKTV Play | Need an account (and a TV licence for BBC iPlayer). |
+| ABC iview (Australia), Māori+ (New Zealand), PBS Kids (US), Plex | Only for their own country, or need an account. |
+| Africanews, CNN Brasil, TV Aparecida, TCV (Cabo Verde), Hamburg 1, Rede Vida | Live only through a YouTube or Dailymotion embed, which doesn't start reliably in the automated Firefox. |
+| RTP Desporto 2–5 | "Apenas disponível no território português". |
+| RTP Zig Zag | Only broadcasts during the day (on RTP 2); not checked while on. |
+| TV Câmara (Brazil), TDM Canal Macau | The video plays in a small box in the corner, not full screen. |
+| SBT News, Record News, Canal 11, Canção Nova, Canal 180 | No free live stream that starts (login, or no player). |
 | France 24 (EN) | Its site only shows the live stream (a YouTube embed) to visitors who **accept** cookies. On France 24's YouTube channel, the ads before the live stream took over a minute, and the video then paused, so it isn't reliable. |
 | ZDF | After the cookie notice is refused, the player still never starts in the automated Firefox. |
 | WELT | The cookie notice is "accept tracking or pay" (WELT Pur). There is no free option that refuses tracking. |
