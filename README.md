@@ -145,6 +145,12 @@ The TV is in **Germany**, so what matters is what the broadcasters allow **outsi
 |---|---|
 | Das Erste, tagesschau24, BR Fernsehen, NDR Fernsehen, hr-fernsehen, WDR Fernsehen, ARD alpha (documentaries, education) | ARD Mediathek (`ardmediathek.de/live/…`) |
 | Euronews (German) | `de.euronews.com/live` |
+| Bundestag (parliament channel: debates live when parliament sits, otherwise information) | `bundestag.de/mediathek/live` |
+| **Regional (private local TV):** münchen.tv, rfo (Upper Bavaria), Niederbayern TV, TVA (Eastern Bavaria), Allgäu TV, Franken Fernsehen, TV Oberfranken, TV Mainfranken, L-TV (Baden-Württemberg), Regio TV, Baden TV, TV Mittelrhein | each station's own live page |
+| **Österreich:** W24 (Vienna) | `w24smart.w24.at/livetv` |
+| **Schweiz:** TeleZüri, TeleBärn, Tele M1 (Aargau/Solothurn), TVO (Eastern Switzerland), Tele 1 (Central Switzerland) | each station's `/live` page |
+
+The regional stations show local news, magazines and talk shows, repeated in a loop, with adverts. Some of them open their programme page, not a page called "live", because that is where the live player is.
 
 Band opens its player page directly, not `band.com.br/ao-vivo`, because that site sometimes shows a Cloudflare "Verify you are human" check to the TV's automated Firefox. The player sometimes shows an ad of about 30 s first. If Band changes its player and the channel stops working, the current link is in the page source of `band.com.br/ao-vivo`.
 
@@ -174,6 +180,14 @@ Not included for now (checked in November 2026):
 | WELT | The cookie notice is "accept tracking or pay" (WELT Pur). There is no free option that refuses tracking. |
 | arte, MDR, KiKA, ONE, 3sat, SWR, SR, rbb, Radio Bremen | "Nicht verfügbar" / "Wiedergabefehler" ("in Ihrer Region nicht verfügbar"): only for Germany. They would probably work with a German SIM card. ONE and 3sat would add films and series. |
 | DW English, phoenix, ntv | The player goes full screen, but the stream never starts in the automated Firefox. |
+| ORF 1, ORF 2, ORF III, ORF Kids (Austria) | "Dieses Video darf aus rechtlichen Gründen nur in Österreich … wiedergegeben werden": only for Austria. |
+| SRF 1, SRF zwei, SRF info (Switzerland) | "Dieser Inhalt ist ausserhalb der Schweiz nicht verfügbar": only for Switzerland. |
+| ServusTV, PULS 24, ATV (Austria) | No player on ServusTV's site from the UK; PULS 24 and ATV are on Joyn Austria, only for Austria. |
+| oe24.TV | Live only on YouTube. |
+| Hamburg 1 | Its live stream is a YouTube embed, which doesn't start in the automated Firefox. |
+| Sachsen Fernsehen, Leipzig Fernsehen | No free live stream on the website (the "Livestream" page is an advert). |
+| a.tv (Augsburg) | `a.tv/livestream` redirects to an unrelated ad site. |
+| Bibel TV, K-TV, DELUXE MUSIC, TeleTop, Oberpfalz TV, Kanal9 | The player stays black or keeps loading in the automated Firefox. |
 | Eurosport | No free stream from the UK (TNT Sports, paid). In Germany, Eurosport 1 is free on Joyn, but that needs a German connection. |
 
 Sites such as cxtv re-stream channels without the broadcasters' permission, so they are not used here.

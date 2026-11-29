@@ -66,8 +66,27 @@ Retro Toons | https://pluto.tv/gb_ie/watch/live-tv/29217/ | Kids
 Das Erste | https://www.ardmediathek.de/live/Y3JpZDovL2Rhc2Vyc3RlLmRlL2xpdmUvY2xpcC9hYmNhMDdhMy0zNDc2LTQ4NTEtYjE2Mi1mZGU4ZjY0NmQ0YzQ | Vollprogramme
 tagesschau24 | https://www.ardmediathek.de/live/Y3JpZDovL2Rhc2Vyc3RlLmRlL3RhZ2Vzc2NoYXUvbGl2ZXN0cmVhbQ | Nachrichten
 Euronews | https://de.euronews.com/live | Nachrichten
+Bundestag (Parlamentsfernsehen) | https://www.bundestag.de/mediathek/live | Nachrichten
 BR Fernsehen | https://www.ardmediathek.de/live/Y3JpZDovL2JyLmRlL0xpdmVzdHJlYW0tQlItU8O8ZA | Regional
 NDR Fernsehen | https://www.ardmediathek.de/live/Y3JpZDovL25kci5kZS9MaXZlc3RyZWFtLU5EUi1OaWVkZXJzYWNoc2Vu | Regional
 hr-fernsehen | https://www.ardmediathek.de/live/Y3JpZDovL2hyLmRlL0xpdmVzdHJlYW0tSFI | Regional
 WDR Fernsehen | https://www.ardmediathek.de/live/Y3JpZDovL3dkci5kZS9CZWl0cmFnLTNkYTY2NGRlLTE4YzItNDY1MC1hNGZmLTRmNjQxNDcyMDcyYg | Regional
 ARD alpha | https://www.ardmediathek.de/live/Y3JpZDovL2JyLmRlL0xpdmVzdHJlYW0tQVJELUFscGhh | Doku & Bildung
+münchen.tv | https://www.muenchen.tv/livestream/ | Regional
+rfo (Oberbayern) | https://www.rfo.de/livestream | Regional
+Niederbayern TV | https://deggendorf.niederbayerntv.de/programm/wochenprogramm-kabel-2022/ | Regional
+TVA (Ostbayern) | https://www.tvaktuell.com/programm/programm/ | Regional
+Allgäu TV | https://www.xn--allgu-jra.tv/programm/wochenprogramm/ | Regional
+Franken Fernsehen | https://www.frankenfernsehen.tv/livestream/ | Regional
+TV Oberfranken | https://www.tvo.de/programm/tvo-programm-kabel-24h-ad3/ | Regional
+TV Mainfranken | https://www.tvmainfranken.de/programm/wochenprogramm/ | Regional
+L-TV (Baden-Württemberg) | https://www.l-tv.de/livestream.html | Regional
+Regio TV | https://www.regio-tv.de/livestream-programm/ | Regional
+Baden TV | https://www.baden-tv.com/programm/baden-tv-wochenprogramm/ | Regional
+TV Mittelrhein | https://www.tv-mittelrhein.de/livestream.html | Regional
+W24 (Wien) | https://w24smart.w24.at/livetv | Österreich
+TeleZüri | https://www.telezueri.ch/live | Schweiz
+TeleBärn | https://www.telebaern.tv/live | Schweiz
+Tele M1 (Aargau/Solothurn) | https://www.telem1.ch/live | Schweiz
+TVO (Ostschweiz) | https://www.tvo-online.ch/live | Schweiz
+Tele 1 (Zentralschweiz) | https://www.tele1.ch/live | Schweiz
