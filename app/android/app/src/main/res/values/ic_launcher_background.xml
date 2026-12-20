@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#2F7CF6</color>
+    <!-- The app's own background (web/style.css), shown while the page loads. -->
+    <color name="app_background">#111418</color>
+</resources>

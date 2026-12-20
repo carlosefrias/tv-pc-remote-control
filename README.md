@@ -3,7 +3,7 @@
 Control the TV laptop (Linux Mint + Firefox over HDMI) from your phone.
 
 - **Laptop** (`server/tvremote.py`): small Python server that uses only the standard library. When you pick a channel it closes all Firefox windows, reopens Firefox in **kiosk** mode on that channel's page, and puts the **video player itself in full screen**, so the TV shows only the video. It also controls the volume, stops playback and shuts the laptop down.
-- **Phone** (`web/`): web app. It shows a grid of channels plus volume, stop and power buttons, and has an edit mode for the channel list. It works on Android and iOS. Add it to the home screen to use it like an app. It reaches the laptop **through the internet**, so it works even when the Wi-Fi isolates devices from each other, as the home 4G router does. See [How the phone reaches the laptop](#how-the-phone-reaches-the-laptop).
+- **Phone** (`web/`, packaged as an Android app in `app/`): it shows a grid of channels plus volume, stop and power buttons, and has an edit mode for the channel list. It reaches the laptop **through the internet**, so it works even when the Wi-Fi isolates devices from each other, as the home 4G router does. See [How the phone reaches the laptop](#how-the-phone-reaches-the-laptop).
 
 <p align="center">
   <img src="docs/demo.gif" alt="The phone app: picking a channel, changing the volume, swiping between the Português, English and Deutsch tabs, and opening edit mode" width="300">
@@ -28,7 +28,7 @@ Run it as your normal user, not with `sudo`. It asks for your password once. The
 
 ### 1. Connect your phone (once)
 
-The phone app is a web page, so there's nothing to install from an app store. The phone can be on any network: the home Wi-Fi, or mobile data.
+The phone needs the **TV** Android app (Android 8 or newer). It isn't in the Play Store: it is installed from this repository's GitHub page. The phone can be on any network: the home Wi-Fi, or mobile data. iPhones can't control the TV through the internet any more (see [Why an Android app](#why-an-android-app)).
 
 1. On the laptop, run `./install.sh`, or `./show-qr.sh` if it is already installed. A QR code appears in the terminal, on the TV:
 
@@ -42,14 +42,15 @@ The phone app is a web page, so there's nothing to install from an app store. Th
      Link: https://carlosefrias.github.io/tv-pc-remote-control/#k=AbC123xyz...
    ```
 
-2. **Scan the QR code with the phone's camera** and tap the link that appears. If the camera app doesn't recognise QR codes, use Google Lens.
-3. The channel grid opens, and next to **TV** it shows **● ligado**. Turn it into an app icon. While the app isn't installed, a blue bar at the top shows an **Instalar** button:
-   - **Android (Chrome, Samsung Internet, Edge):** tap **Instalar** and confirm. If the bar doesn't appear, use the menu **⋮** → **Add to Home screen** (or **Install app**). Firefox on Android doesn't show the bar.
-   - **iPhone (Safari):** tap **Instalar** to see the steps: **Share** → **Add to Home Screen**. iPhones can't tell a web page whether the app is already installed, so in Safari the bar is always shown.
+2. **Scan the QR code with the phone's camera** and tap the link that appears. If the camera app doesn't recognise QR codes, use Google Lens. The page opens in the browser, with a blue bar at the top: **Instalar app** and **Abrir na app**.
+3. **Install the app (once):** tap **Instalar app**. The browser downloads `tv-remote.apk`. Open it from the notification or the Downloads folder and tap **Instalar**. The first time, Android asks you to allow the browser to install apps: **Definições** → turn on **Permitir desta fonte**, then go back and tap **Instalar**. If Google Play Protect warns about an unknown app, tap **Mais detalhes** → **Instalar mesmo assim**.
+4. **Connect the app to the laptop:** go back to the page and tap **Abrir na app**. The app opens and shows "Ligado à TV". Next to **TV** it shows **● ligado**.
 
-   Once the app is installed, the bar no longer appears.
+From now on, just tap the **TV** icon on the phone's home screen. To add another phone, for example for someone else in the house, run `./show-qr.sh` on the laptop and do the same on that phone.
 
-From now on, just tap the **TV** icon on the phone's home screen. To add another phone, for example for someone else in the house, run `./show-qr.sh` on the laptop and scan the code again.
+If you had the old web app on the home screen (installed with the earlier **Instalar** button), remove it (long press → Desinstalar): it can no longer send commands.
+
+**Updating the app:** each change to the app is published at the same link. To update, open the page again (scan the QR code), tap **Instalar app**, and install it over the old one. Nothing needs to be connected again.
 
 ### Send a YouTube video to the TV
 
@@ -61,12 +62,11 @@ In the YouTube app (or YouTube in the browser), tap **Partilhar** (Share) under 
 
 YouTube videos open in a **normal Firefox, without remote control**, unlike the channels. In a remote-controlled Firefox, YouTube stops the video after about a minute with "Algo correu mal. Atualize o ecrã ou tente mais tarde". So the server opens the video in kiosk mode on the TV and, about 10 s later, types YouTube's own **f** key (full screen) with `xdotool`, logged as `YouTube: pressed 'f' (full screen)`. Ads play as on a computer: they are not skipped automatically. If the video isn't full screen (for example, the page took longer than 10 s to load), share it again. To use the remote-controlled helper for YouTube too, set `youtube_plain_browser` to `false`.
 
-- This needs Android, with the app installed through **Instalar** in Chrome. iPhones don't let web apps appear in the Share menu.
-- If **TV** isn't in the Share menu, the app was installed before this feature existed: uninstall it (long press the icon → Uninstall), open the link again, and tap **Instalar**.
+- This needs the Android app. If **TV** appears twice in the Share menu, one of them is the old web app: remove it from the home screen.
 - If the TV shows **"Inicie sessão para confirmar que não é um bot"** (Sign in to confirm you're not a bot), YouTube doesn't trust the laptop's internet connection, which happens often on 4G/mobile internet. Sign in once in the TV's Firefox: on the laptop run `./youtube-login.sh`, sign in to your Google account in the window that opens, and close it. The TV profile keeps the sign-in, so this is needed only once (until Google logs you out).
 - Only YouTube videos are accepted (`youtu.be/…`, `youtube.com/watch?v=…`, Shorts, live). The laptop opens them as `www.youtube.com/watch?v=…`, keeping the playlist and start time. Other links get "Só links do YouTube podem ser enviados para a TV".
 
-The QR code contains a secret key (after `#k=`), which the phone remembers. **Keep the code private: whoever scans it can control the TV.** To revoke all phones, delete `relay_secret` from `~/.config/tv-remote/config.json`, restart the server (`./install.sh`), and scan the new code with each phone.
+The QR code contains a secret key (after `#k=`), which **Abrir na app** hands to the app, and the app remembers. **Keep the code private: whoever scans it can control the TV.** To revoke all phones, delete `relay_secret` from `~/.config/tv-remote/config.json`, restart the server (`./install.sh`), and scan the new code with each phone.
 
 ### 2. Watch TV
 
@@ -85,9 +85,12 @@ The QR code contains a secret key (after `#k=`), which the phone remembers. **Ke
 | Problem | Fix |
 |---|---|
 | "O portátil não respondeu" / **● sem resposta** | The laptop is off, has no internet, or the server isn't running. `./show-qr.sh` warns you if the server isn't running. Check `tail ~/.config/tv-remote/server.log`: it should say `relay: connected to https://ntfy.sh`. |
+| "O ntfy.sh já não aceita comandos de páginas web" | You are using the web page in the browser, or the old web app on the home screen. Use the Android app (see [Connect your phone](#1-connect-your-phone-once)). |
+| The app shows "leia com a câmara o QR code…" | The app isn't connected yet: scan the QR code, and on the page tap **Abrir na app**. |
+| **Abrir na app** downloads the APK again | The app isn't installed: install the downloaded file, then tap **Abrir na app** again. |
 | "A hora do telemóvel está errada" | Set the phone's clock to automatic. Commands are only accepted if the phone and laptop clocks are within 5 minutes of each other. |
 | "Limite diário de mensagens" | ntfy.sh allows 250 messages a day for all your devices together (see below). It resets the next day. |
-| The page itself doesn't open | The phone has no internet, or the app page isn't published yet (see [Publishing the phone app](#publishing-the-phone-app)). |
+| The page itself doesn't open, or **Instalar app** fails | The phone has no internet, or the page or the APK isn't published yet (see [Publishing the phone app](#publishing-the-phone-app)). |
 | Using the old home-network link | `./show-qr.sh --local` shows it. It only works if the router lets Wi-Fi devices see each other, and the firewall must allow the port (`sudo ufw allow 8080/tcp`). |
 | No QR code, only a link | Run `sudo apt install qrencode`, then `./show-qr.sh`. |
 | A channel shows the whole page, not just the video | Pick it again. If it keeps happening, check the `fullscreen:` lines in the log. |
@@ -227,11 +230,39 @@ phone ◀──SSE──── ntfy.sh topic "state" ◀─HTTPS── laptop   
 
 The protocol is implemented in [`server/relay.py`](server/relay.py) on the laptop and in `RelayTransport` in [`web/app.js`](web/app.js) on the phone. To turn it off, set `"relay": false`. The phone then needs the home-network link (`./show-qr.sh --local`).
 
+### Why an Android app
+
+As of December 2026, ntfy.sh refuses messages sent by web pages of other websites, to stop abuse ([ntfy FAQ](https://docs.ntfy.sh/faq/)). Every command from the GitHub Pages page gets `403 blocked`, which the browser reports as a network error ("Sem ligação à internet"). Receiving the laptop's replies still works, and so do messages sent by programs, such as the laptop's.
+
+So the phone app is also packaged as an Android app, in [`app/`](app/), with [Capacitor](https://capacitorjs.com). The app shows the same page (`web/`), but sends the commands itself (CapacitorHttp), like a program, not like a web page. Everything else, including the protocol and the laptop, stays the same.
+
+- **Connecting:** the QR code still opens the GitHub Pages page. In an Android browser, its **Abrir na app** button opens `tvremote://setup?k=SECRET` (an Android `intent:` link), which hands the key to the app. If the app isn't installed, the link downloads it instead.
+- **Partilhar → TV:** the app is in Android's Share menu for text and links. [`MainActivity.java`](app/android/app/src/main/java/io/github/carlosefrias/tvremote/MainActivity.java) turns the shared link into `tvremote://share?text=LINK`, and the page sends it to the laptop as before.
+- **Android 8 or newer** (Capacitor 9's minimum), for example a Samsung A50 (Android 9–11) or any recent phone.
+- iPhones can only run the page in a browser, so they can't send commands through ntfy.sh any more.
+
 ### Publishing the phone app
 
 The phone app (the `web/` folder) is hosted on GitHub Pages at `https://carlosefrias.github.io/tv-pc-remote-control/` (setting `app_url` in `config.json`). The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes it automatically on every push to `master`, so changes to `web/` go live a minute or two after `git push`.
 
 One-time setup: in the repository's **Settings → Pages**, set **Source** to **GitHub Actions**.
+
+The Android app is built by [`.github/workflows/android.yml`](.github/workflows/android.yml) on every push that changes `web/` or `app/`. On `master` it publishes the APK as `tv-remote.apk` on the release **app**, at `https://github.com/carlosefrias/tv-pc-remote-control/releases/download/app/tv-remote.apk`, the address of the **Instalar app** button. On other branches the APK is only kept as the run's artifact. The version number is the run number, so each build installs over the previous one.
+
+The APK must always be signed with the same key, or Android refuses to install it as an update. The key is a PKCS#12 file with the alias `tvremote`, kept outside the repository. One-time setup, in **Settings → Secrets and variables → Actions**:
+- `ANDROID_KEYSTORE_BASE64`: the key file, base64-encoded (`base64 -w0 tvremote.p12`)
+- `ANDROID_KEYSTORE_PASSWORD`: its password
+
+Keep a copy of the key file and its password. If they are lost, a new key means uninstalling the app on each phone once.
+
+To build the app on your own computer, you need Node.js 24 and Android Studio (JDK 21):
+
+```bash
+cd app
+npm install
+npx cap sync android        # copies web/ into the Android project
+cd android && ./gradlew assembleDebug
+```
 
 The repository is public, but there are no secrets in it. The token, the relay key and `config.json` are created on the laptop, in `~/.config/tv-remote/`, and never committed.
 

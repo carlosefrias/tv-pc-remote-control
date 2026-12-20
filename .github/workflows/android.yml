@@ -1,0 +1,82 @@
+# Builds the Android app (app/, Capacitor around web/) on every push that changes
+# it. On master it also publishes the APK as the asset tv-remote.apk of the
+# release "app", where the web page's "Instalar app" button downloads it:
+#   https://github.com/carlosefrias/tv-pc-remote-control/releases/download/app/tv-remote.apk
+# On other branches the APK is only kept as a build artifact.
+#
+# One-time setup: Settings -> Secrets and variables -> Actions -> New repository secret:
+#   ANDROID_KEYSTORE_BASE64    the signing key (tvremote.p12), base64-encoded
+#   ANDROID_KEYSTORE_PASSWORD  its password
+# Android only installs an update signed with the same key, so keep a copy of it.
+name: Android app
+
+on:
+  push:
+    paths: ['web/**', 'app/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Copy the web app into the Android project
+        working-directory: app
+        run: |
+          npm ci
+          npx cap sync android
+
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::The ANDROID_KEYSTORE_BASE64 secret is missing (see the top of this file)."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/tvremote.p12"
+          echo "TVREMOTE_KEYSTORE=$RUNNER_TEMP/tvremote.p12" >> "$GITHUB_ENV"
+
+      - name: Build the APK
+        working-directory: app/android
+        env:
+          TVREMOTE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          TVREMOTE_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/tv-remote.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tv-remote-apk
+          path: tv-remote.apk
+
+      - name: Publish on the "app" release
+        if: github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view app >/dev/null 2>&1; then
+            gh release create app --target master --latest=false --title "App Android (TV)" \
+              --notes "App Android do comando da TV. Instale o tv-remote.apk no telemóvel (Android 8 ou mais recente). É atualizado a cada alteração da app."
+          fi
+          gh release upload app tv-remote.apk --clobber

@@ -4,6 +4,10 @@
  *  - LocalTransport: HTTP to the laptop itself (page opened as http://<laptop>:8080/?t=TOKEN)
  *  - RelayTransport: through the internet via a ntfy server (page hosted on GitHub Pages,
  *    opened as https://.../#k=SECRET). Same protocol as server/relay.py.
+ *
+ * The same page also runs inside the Android app (app/, built with Capacitor).
+ * ntfy.sh refuses messages sent from web pages of other sites (HTTP 403), so in
+ * the app the commands are sent by the app itself (CapacitorHttp), not by the page.
  */
 (function () {
   'use strict';
@@ -11,6 +15,14 @@
   var KEYS = { token: 'tvremote.token', secret: 'tvremote.secret', server: 'tvremote.server', state: 'tvremote.state',
                group: 'tvremote.group' };
   var DEFAULT_RELAY = 'https://ntfy.sh';
+  // The Android app: its package name, and where GitHub Actions publishes it.
+  var APP_PACKAGE = 'io.github.carlosefrias.tvremote';
+  var APK_URL = 'https://github.com/carlosefrias/tv-pc-remote-control/releases/download/app/tv-remote.apk';
+
+  var cap = window.Capacitor;
+  var NATIVE = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+  function nativePlugin(name) { return (cap.Plugins && cap.Plugins[name]) || cap.registerPlugin(name); }
+  var ANDROID = /android/i.test(navigator.userAgent);
   // Channel groups = languages; one tab each. Swipe left/right to change.
   var GROUP_ORDER = ['PT', 'EN', 'DE'];
   var GROUP_NAMES = { PT: 'Português', EN: 'English', DE: 'Deutsch' };
@@ -105,10 +117,11 @@
     var self = this, keys = null, pending = {}, groups = {};
     self.mode = 'relay';
 
+    var es = null;
     var ready = derive(secret).then(function (d) {
       keys = d;
       return new Promise(function (resolve) {
-        var es = new EventSource(server + '/' + d.stateTopic + '/sse');
+        es = new EventSource(server + '/' + d.stateTopic + '/sse');
         es.onopen = function () { resolve(); };
         es.onmessage = function (ev) { onEvent(ev.data); };
         setTimeout(resolve, 5000); // don't wait forever; requests will time out instead
@@ -132,11 +145,29 @@
       });
     }
 
+    function checkStatus(status) {
+      if (status === 429) throw new Error('Limite diário de mensagens do ntfy.sh atingido. Tente mais tarde.');
+      if (status < 200 || status >= 300) throw new Error('Erro do servidor de mensagens (' + status + ')');
+    }
+
     function post(body) {
-      return fetch(server + '/' + keys.cmdTopic, { method: 'POST', body: body }).then(function (r) {
-        if (r.status === 429) throw new Error('Limite diário de mensagens do ntfy.sh atingido. Tente mais tarde.');
-        if (!r.ok) throw new Error('Erro do servidor de mensagens (' + r.status + ')');
-      }, function () { throw new Error('Sem ligação à internet'); });
+      var url = server + '/' + keys.cmdTopic;
+      if (NATIVE) {
+        // Sent by the app, so without the page's Origin header (see the top of this file).
+        return nativePlugin('CapacitorHttp').request({
+          url: url, method: 'POST', data: body,
+          headers: { 'Content-Type': 'text/plain', 'User-Agent': 'tv-remote-app' }
+        }).then(function (r) { checkStatus(r.status); },
+                function () { throw new Error('Sem ligação à internet'); });
+      }
+      return fetch(url, { method: 'POST', body: body }).then(function (r) { checkStatus(r.status); }, function () {
+        // A browser reports ntfy.sh's refusal (403 without CORS headers) as a network error.
+        if (navigator.onLine !== false && server === DEFAULT_RELAY) {
+          throw new Error(ANDROID ? 'O ntfy.sh já não aceita comandos de páginas web: use a app Android TV.'
+                                  : 'O ntfy.sh já não aceita comandos de páginas web: use a app Android TV num telemóvel Android.');
+        }
+        throw new Error('Sem ligação à internet');
+      });
     }
 
     function publish(cmd, args, wait) {
@@ -179,6 +210,7 @@
 
     self.request = function (cmd, args) { return publish(cmd, args, true); };
     self.send = function (cmd, args) { return publish(cmd, args, false); };
+    self.close = function () { ready.then(function () { if (es) es.close(); }); };
   }
 
   function initTransport() {
@@ -272,7 +304,9 @@
     var list = inGroup(activeGroup);
     if (!list.length) {
       grid.innerHTML = '<div class="empty">' + (transport ? 'Sem canais em ' + (GROUP_NAMES[activeGroup] || activeGroup) +
-        '. Toque em Editar para adicionar.' : 'Leia o QR code mostrado no portátil (./show-qr.sh) para ligar este telemóvel.') + '</div>';
+        '. Toque em Editar para adicionar.' : NATIVE
+          ? 'Para ligar esta app à TV: leia com a câmara o QR code mostrado no portátil (./show-qr.sh) e, na página que abrir, toque em <b>Abrir na app</b>.'
+          : 'Leia o QR code mostrado no portátil (./show-qr.sh) para ligar este telemóvel.') + '</div>';
       return;
     }
     var i = 0;
@@ -446,19 +480,24 @@
   };
 
   // ------------------------------------------------------------------ shared videos
-  // Partilhar -> TV in the YouTube app opens this app as ./?shared_text=<link>
-  // (see share_target in manifest.webmanifest); the laptop then plays it on the TV.
-  function sharedParam(name) {
-    var m = new RegExp('[?&]' + name + '=([^&#]*)').exec(location.search);
+  // Partilhar -> TV in the YouTube app. In the Android app it arrives as
+  // tvremote://share?text=<link> (see openLink); links of the old installed web
+  // app (./?shared_text=<link>) are still understood. The laptop then plays it on the TV.
+  function queryParam(query, name) {
+    var m = new RegExp('(?:^|[?&])' + name + '=([^&#]*)').exec(query);
     if (!m) return '';
     try { return decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return ''; }
   }
 
-  function sendShared() {
-    var shared = sharedParam('shared_url') || sharedParam('shared_text') || sharedParam('shared_title');
-    if (!/[?&]shared_/.test(location.search)) return;
+  function sharedFromPage() {
+    var q = location.search;
+    if (!/[?&]shared_/.test(q)) return;
     // Forget the link, so reopening/refreshing the app doesn't send it again.
     try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    sendShared(queryParam(q, 'shared_url') || queryParam(q, 'shared_text') || queryParam(q, 'shared_title'));
+  }
+
+  function sendShared(shared) {
     if (!transport) { toast('Leia primeiro o QR code do portátil', true); return; }
     if (!/https?:\/\//.test(shared)) { toast('Não recebi nenhum link para enviar', true); return; }
     toast('A enviar para a TV…');
@@ -477,7 +516,32 @@
     render();
   }
   load();
-  sendShared();
+  sharedFromPage();
+
+  // ------------------------------------------------------------------ Android app links
+  // tvremote://setup?k=SECRET[&s=SERVER]: connects the app to the laptop (from the
+  //   "Abrir na app" button of the web page opened by the QR code).
+  // tvremote://share?text=LINK: a video shared from the YouTube app.
+  // The App plugin also delivers the link that started the app this way.
+  function openLink(url) {
+    var m = /^tvremote:\/\/([a-z]+)\/?\??(.*)$/i.exec(url || '');
+    if (!m) return;
+    if (m[1] === 'setup') {
+      var secret = queryParam(m[2], 'k');
+      if (!secret) return;
+      store(KEYS.secret, secret);
+      store(KEYS.server, queryParam(m[2], 's') || DEFAULT_RELAY);
+      if (transport && transport.close) transport.close();
+      transport = initTransport();
+      toast('Ligado à TV');
+      load();
+    } else if (m[1] === 'share') {
+      sendShared(queryParam(m[2], 'text'));
+    }
+  }
+  if (NATIVE) {
+    nativePlugin('App').addListener('appUrlOpen', function (ev) { openLink(ev && ev.url); });
+  }
   // Refresh when the app comes back to the foreground (at most once a minute
   // through the internet: ntfy.sh allows 250 messages a day).
   document.addEventListener('visibilitychange', function () {
@@ -486,52 +550,22 @@
     load();
   });
 
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  if (!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(function () {});
   }
 
-  // ------------------------------------------------------------------ install button
-  // Shown only in the browser while the app isn't installed. Android browsers
-  // (Chrome, Samsung Internet, Edge) fire beforeinstallprompt only then; it
-  // needs the https (GitHub Pages) version. iOS has no install API, so there the
-  // button shows the Share -> Add to Home Screen steps.
+  // ------------------------------------------------------------------ Android app bar
+  // In an Android browser opened through the QR code (internet link): the page
+  // can't send commands through ntfy.sh any more, so it offers the Android app.
+  // "Instalar app" downloads the APK; "Abrir na app" hands the key from the QR
+  // code over to the app (tvremote://setup), or downloads the APK if it's missing.
   (function () {
-    var bar = $('installBar'), btn = $('installBtn'), text = $('installText');
-    var installed = navigator.standalone === true ||
-      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-    if (installed) return;
-    var show = function () { bar.className = 'install-bar'; };
-    var hide = function () { bar.className = 'install-bar hidden'; };
-    var prompt = null;
-
-    window.addEventListener('beforeinstallprompt', function (e) {
-      e.preventDefault(); // our button replaces Chrome's small banner
-      prompt = e;
-      show();
-    });
-    window.addEventListener('appinstalled', function () {
-      prompt = null;
-      hide();
-      toast('App instalada: abra-a pelo ícone TV');
-    });
-
-    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if (ios) show();
-
-    btn.onclick = function () {
-      if (prompt) {
-        var p = prompt;
-        prompt = null; // each prompt can be used only once
-        p.prompt();
-        p.userChoice.then(function (choice) {
-          if (choice && choice.outcome === 'accepted') hide();
-        }, function () {});
-        hide(); // comes back on the next visit if it wasn't installed
-      } else if (ios) {
-        text.innerHTML = 'Toque em <b>Partilhar</b> (□↑) e depois em <b>Adicionar ao ecrã principal</b>.';
-        btn.className = 'primary hidden';
-      }
-    };
+    if (NATIVE || !ANDROID || !transport || transport.mode !== 'relay') return;
+    var secret = store(KEYS.secret), server = store(KEYS.server) || DEFAULT_RELAY;
+    var query = 'k=' + encodeURIComponent(secret) + (server !== DEFAULT_RELAY ? '&s=' + encodeURIComponent(server) : '');
+    $('installBtn').href = APK_URL;
+    $('openAppBtn').href = 'intent://setup?' + query + '#Intent;scheme=tvremote;package=' + APP_PACKAGE +
+      ';S.browser_fallback_url=' + encodeURIComponent(APK_URL) + ';end';
+    $('installBar').className = 'install-bar';
   })();
 })();
