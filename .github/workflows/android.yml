@@ -48,13 +48,25 @@ jobs:
       - name: Signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::error::The ANDROID_KEYSTORE_BASE64 secret is missing (see the top of this file)."
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::The ANDROID_KEYSTORE_BASE64 or ANDROID_KEYSTORE_PASSWORD secret is missing (see the top of this file)."
             exit 1
           fi
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/tvremote.p12"
-          echo "TVREMOTE_KEYSTORE=$RUNNER_TEMP/tvremote.p12" >> "$GITHUB_ENV"
+          # Spaces and line breaks from copy-and-paste don't matter.
+          KEY="$RUNNER_TEMP/tvremote.p12"
+          if ! printf '%s' "$KEYSTORE_BASE64" | tr -d ' \t\r\n' | base64 -d > "$KEY" 2>/dev/null; then
+            n=$(printf '%s' "$KEYSTORE_BASE64" | tr -d ' \t\r\n' | wc -c)
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not valid base64 ($n characters; tvremote.p12.base64.txt has about 3500). Paste the whole file again."
+            exit 1
+          fi
+          export KEYSTORE_PASSWORD="$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d ' \t\r\n')"
+          if ! openssl pkcs12 -in "$KEY" -passin env:KEYSTORE_PASSWORD -nokeys -noout 2>/dev/null; then
+            echo "::error::The signing key can't be opened: ANDROID_KEYSTORE_PASSWORD doesn't match it, or ANDROID_KEYSTORE_BASE64 isn't tvremote.p12.base64.txt."
+            exit 1
+          fi
+          echo "TVREMOTE_KEYSTORE=$KEY" >> "$GITHUB_ENV"
 
       - name: Build the APK
         working-directory: app/android
